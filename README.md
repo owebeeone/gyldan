@@ -41,8 +41,8 @@ and CPython version.
 
 The matrix covers CPython 3.12 through 3.15 on Windows AMD64, macOS 26 Intel
 and Apple Silicon, Linux AMD64, and Linux ARM64 for 64-bit Raspberry Pi OS.
-The Linux wheels target the manylinux 2.34 baseline. GitHub's ARM Linux runner
-builds and tests the ARM wheel in that build environment.
+The AMD64 Linux wheels target manylinux 2.28. The ARM64 wheels target
+manylinux 2.34 and are built and tested on GitHub's ARM Linux runner.
 
 A release tag matches the version Gearu records in `release.toml`. Pushing
 the tag starts the wheel checks and PyPI publication. The workflow then creates

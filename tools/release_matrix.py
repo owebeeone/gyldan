@@ -15,8 +15,10 @@ PLATFORMS = (
         "target": "linux-amd64",
         "runner": "ubuntu-24.04",
         "arch": "x64",
-        "platform": "manylinux_2_34_x86_64",
-        "container": "quay.io/pypa/manylinux_2_34_x86_64@sha256:eaf34dc7cfdff5db7109a92c87b4f797b8bbd1f9ed8da48c02c4025b6ea76650",
+        # The 2.34 image links standalone executables with x86-64-v2 startup
+        # objects. Use the 2.28 image for executables that support baseline x86-64.
+        "platform": "manylinux_2_28_x86_64",
+        "container": "quay.io/pypa/manylinux_2_28_x86_64@sha256:138aa47510791068def4919c447e639cbcf5b40ccd70950015782bfda3f0503f",
     },
     {
         "target": "raspberry-pi-arm64",

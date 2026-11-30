@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from configparser import ConfigParser
+from copy import copy
 from email.message import EmailMessage
 from email.parser import BytesParser
 from io import StringIO
@@ -106,7 +107,8 @@ def assemble(version, tag, components, output):
     dependencies, payload = set(), {}
     for name in ("LICENSE", "COPYRIGHT"):
         metadata["License-File"] = name
-        payload[f"{info}/licenses/{name}"] = (TOOLS.parent / name).read_bytes()
+        license_path = f"{info}/licenses/{name}"
+        payload[license_path] = license_path, (TOOLS.parent / name).read_bytes()
     entry_points = ConfigParser()
     entry_points.optionxform = str
     for name, (path, _) in sorted(files.items()):
@@ -124,7 +126,8 @@ def assemble(version, tag, components, output):
                     raise ValueError(
                         f"Incompatible bundled dependency of {name}: {raw}"
                     )
-            for member in wheel.namelist():
+            for entry in wheel.infolist():
+                member = entry.filename
                 if member.endswith("/"):
                     continue
                 if member == f"{original_info}/entry_points.txt":
@@ -132,7 +135,8 @@ def assemble(version, tag, components, output):
                 elif member.startswith(f"{original_info}/licenses/"):
                     license_name = f"{name}/{member.split('/licenses/', 1)[1]}"
                     metadata["License-File"] = license_name
-                    payload[f"{info}/licenses/{license_name}"] = wheel.read(member)
+                    license_path = f"{info}/licenses/{license_name}"
+                    payload[license_path] = license_path, wheel.read(entry)
                 elif not member.startswith(f"{original_info}/"):
                     if (
                         not member.startswith(COMPONENTS[name] + "/")
@@ -141,15 +145,16 @@ def assemble(version, tag, components, output):
                         raise ValueError(
                             f"Unexpected or duplicate payload path {member}"
                         )
-                    payload[member] = wheel.read(member)
+                    # Native helpers must retain the component wheel's executable bits.
+                    payload[member] = copy(entry), wheel.read(entry)
     for dependency in sorted(dependencies):
         metadata["Requires-Dist"] = dependency
     metadata.set_payload((TOOLS.parent / "README.md").read_bytes())
     output.mkdir(parents=True, exist_ok=True)
     result = output / f"gyldan-{version}-{tag}.whl"
     with WheelFile(result, "w") as wheel:
-        for name, contents in sorted(payload.items()):
-            wheel.writestr(name, contents)
+        for _, (entry, contents) in sorted(payload.items()):
+            wheel.writestr(entry, contents)
         wheel.writestr(f"{info}/METADATA", metadata.as_bytes())
         wheel.writestr(
             f"{info}/WHEEL", f"Wheel-Version: 1.0\nRoot-Is-Purelib: false\nTag: {tag}\n"
@@ -267,9 +272,12 @@ def main():
     )
     for name in ("GYLDAN_ENABLE_LOGS", "PYTHONHOME", "PYTHONPATH"):
         env.pop(name, None)
-    native_platform = args.tag.rsplit("-", 1)[1]
+    python_abi, native_platform = args.tag.rsplit("-", 1)
     linux = native_platform.startswith("manylinux_")
-    build_tag = args.tag.replace("manylinux_2_34_", "linux_") if linux else args.tag
+    build_tag = args.tag
+    if linux:
+        architecture = native_platform.split("_", 3)[-1]
+        build_tag = f"{python_abi}-linux_{architecture}"
     if build_tag not in {str(tag) for tag in sys_tags()}:
         raise SystemExit(f"The active interpreter cannot build {build_tag}")
     if native_platform.startswith("macosx_"):
