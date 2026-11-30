@@ -18,12 +18,12 @@ gearu release VERSION --push
 
 Gearu updates `release.toml`, checks the release matrix and source pins, and
 pushes the release commit and tag. The tag starts **Build and publish Gyldan**.
-That workflow builds and verifies the complete wheel matrix, publishes it to
-PyPI through Trusted Publishing, and creates the GitHub release with the wheels
-and checksums. This repository uses the command above for publishing, and the
-workflow owns GitHub release creation. Rerun the workflow for a transient
-failure. Changes to the source pins or packaging code require a new version
-and tag.
+That workflow builds five stable ABI wheels. It runs the full installed-wheel
+suite on CPython 3.12 and 3.15 and smoke tests on 3.13 and 3.14. It publishes the
+wheels to PyPI through Trusted Publishing and creates the GitHub release with
+the wheels and checksums. This repository uses the command above for publishing,
+and the workflow owns GitHub release creation. Rerun the workflow for a transient
+failure. Changes to the source pins or packaging code require a new version and tag.
 
 Run **Build and publish Gyldan** manually to build artifacts from the checked-out
 source pins. Its version input defaults to the version in `release.toml`.

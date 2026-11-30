@@ -36,11 +36,13 @@ python -m mkdocs serve
 
 Prepare release tags with Gearu. See [Release Process](RELEASE.md) for the
 Gyldan commands. The **Build and publish Gyldan** workflow uses the component
-commits in `sources.lock.json` and produces one `gyldan` wheel per platform
-and CPython version.
+commits in `sources.lock.json` and builds one CPython 3.12 stable ABI wheel
+per platform.
 
-The matrix covers CPython 3.12 through 3.15 on Windows AMD64, macOS 26 Intel
-and Apple Silicon, Linux AMD64, and Linux ARM64 for 64-bit Raspberry Pi OS.
+The five builds cover Windows AMD64, macOS 26 Intel and Apple Silicon, Linux
+AMD64, and Linux ARM64 for 64-bit Raspberry Pi OS. Each job installs and tests
+its wheel on standard CPython 3.12 through 3.15. The full suite runs on 3.12
+and 3.15, with smoke tests on 3.13 and 3.14.
 The AMD64 Linux wheels target manylinux 2.28. The ARM64 wheels target
 manylinux 2.34 and are built and tested on GitHub's ARM Linux runner.
 

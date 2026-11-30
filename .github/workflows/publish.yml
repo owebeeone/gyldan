@@ -44,8 +44,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.target }} / Python ${{ matrix.python }}
-    timeout-minutes: 45
+    name: ${{ matrix.target }}
+    timeout-minutes: 60
     env:
       RELEASE_VERSION: ${{ needs.plan.outputs.version }}
       WHEEL_TAG: ${{ matrix.tag }}
@@ -58,10 +58,31 @@ jobs:
         run: |
           printf 'SOURCE_DIR=%s/gyldan-sources\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
           printf 'DIST_DIR=%s/gyldan-dist\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - id: python313
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: ${{ matrix.container == '' }}
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.arch }}
+          update-environment: false
+      - id: python314
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: ${{ matrix.container == '' }}
+        with:
+          python-version: '3.14'
+          architecture: ${{ matrix.arch }}
+          update-environment: false
+      - id: python315
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: ${{ matrix.container == '' }}
+        with:
+          python-version: '3.15'
+          architecture: ${{ matrix.arch }}
+          update-environment: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         if: ${{ matrix.container == '' }}
         with:
-          python-version: ${{ matrix.python }}
+          python-version: '3.12'
           architecture: ${{ matrix.arch }}
       - name: Fetch the pinned component commits
         env:
@@ -76,18 +97,23 @@ jobs:
           fi
       - name: Build and test Windows or macOS wheel
         if: ${{ matrix.container == '' }}
+        env:
+          PYTHON313: ${{ steps.python313.outputs.python-path }}
+          PYTHON314: ${{ steps.python314.outputs.python-path }}
+          PYTHON315: ${{ steps.python315.outputs.python-path }}
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then
             export CMAKE_GENERATOR='Visual Studio 18 2026'
           fi
           python -m pip install 'wheel>=0.46,<1' 'packaging>=25,<27'
-          python tools/build_wheel.py --version "$RELEASE_VERSION" --tag "$WHEEL_TAG" --sources "$SOURCE_DIR" --dist "$DIST_DIR"
+          python tools/build_wheel.py --version "$RELEASE_VERSION" --tag "$WHEEL_TAG" \
+            --sources "$SOURCE_DIR" --dist "$DIST_DIR" \
+            --smoke-python "$PYTHON313" --smoke-python "$PYTHON314" --test-python "$PYTHON315"
       - name: Build and test manylinux wheel
         if: ${{ matrix.container != '' }}
         env:
           BUILD_IMAGE: ${{ matrix.container }}
-          PYTHON_ABI: ${{ matrix.abi }}
         shell: bash
         run: |
           mkdir -p "$DIST_DIR"
@@ -95,15 +121,19 @@ jobs:
             --volume "$GITHUB_WORKSPACE:/release:ro" \
             --volume "$SOURCE_DIR:/sources:ro" \
             --volume "$DIST_DIR:/dist" \
-            --env GITHUB_ACTIONS --env PYTHON_ABI --env RELEASE_VERSION --env WHEEL_TAG \
+            --env GITHUB_ACTIONS --env RELEASE_VERSION --env WHEEL_TAG \
             "$BUILD_IMAGE" bash -euc '
-              python="/opt/python/$PYTHON_ABI-$PYTHON_ABI/bin/python"
+              python="/opt/python/cp312-cp312/bin/python"
               "$python" -m pip install "wheel>=0.46,<1" "packaging>=25,<27"
-              "$python" /release/tools/build_wheel.py --version "$RELEASE_VERSION" --tag "$WHEEL_TAG" --sources /sources --dist /dist
+              "$python" /release/tools/build_wheel.py --version "$RELEASE_VERSION" --tag "$WHEEL_TAG" \
+                --sources /sources --dist /dist \
+                --smoke-python /opt/python/cp313-cp313/bin/python \
+                --smoke-python /opt/python/cp314-cp314/bin/python \
+                --test-python /opt/python/cp315-cp315/bin/python
             '
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: wheel-${{ matrix.target }}-${{ matrix.abi }}
+          name: wheel-${{ matrix.target }}
           path: ${{ env.DIST_DIR }}/*.whl
           if-no-files-found: error
           overwrite: true

@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from packaging.requirements import Requirement
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
-from release_matrix import release_version
+from release_matrix import WHEEL_ABI, release_version
 from wheel.wheelfile import WheelFile
 
 COMPONENTS = {
@@ -59,6 +59,9 @@ def build_components(sources, destination, env):
                 f"-Ccmake.define.Python3_EXECUTABLE={sys.executable}",
                 "-Ccmake.define.GYLDAN_SHARED_PY_BUILD_TESTS=OFF",
             ]
+        elif name == "gyldan-validator":
+            # The validator loads a platform library through ctypes.
+            options = ["-Cwheel.py-api=py3"]
         run(
             f"Build {name}",
             [
@@ -82,9 +85,12 @@ def assemble(version, tag, components, output):
         name, component_version, build_tag, tags = parse_wheel_filename(path.name)
         if name not in COMPONENTS or name in files or build_tag or len(tags) != 1:
             raise ValueError(f"Unexpected component wheel {path.name}")
-        expected = (
-            "py3-none-any" if name in ("gyldan-core-py", "gyldan-python") else tag
-        )
+        if name in ("gyldan-core-py", "gyldan-python"):
+            expected = "py3-none-any"
+        elif name == "gyldan-validator":
+            expected = f"py3-none-{tag.rsplit('-', 1)[1]}"
+        else:
+            expected = tag
         if str(next(iter(tags))) != expected:
             raise ValueError(f"Expected {expected} for {path.name}")
         files[name] = path, component_version
@@ -165,8 +171,7 @@ def assemble(version, tag, components, output):
     return result
 
 
-def qualify(version, wheel, sources, directory, env):
-    build = directory / "fixture"
+def build_fixture(sources, build, env):
     run(
         "Configure the Shared integration fixture",
         [
@@ -196,21 +201,24 @@ def qualify(version, wheel, sources, directory, env):
         env,
     )
     fixture_name = "shared_py_fixture.exe" if os.name == "nt" else "shared_py_fixture"
-    fixture = next(
+    return next(
         path
         for path in (build / fixture_name, build / "Release" / fixture_name)
         if path.is_file()
     )
-    virtualenv = directory / "env"
+
+
+def qualify(version, wheel, sources, virtualenv, fixture, interpreter, env):
     run(
         "Create a clean test environment",
-        [sys.executable, "-m", "venv", str(virtualenv)],
+        [str(interpreter), "-m", "venv", str(virtualenv)],
         env,
     )
     python = virtualenv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    dependencies = ["pytest>=8,<10"] if fixture is not None else []
     run(
         "Install the consolidated wheel",
-        [str(python), "-m", "pip", "install", str(wheel), "pytest>=8,<10"],
+        [str(python), "-m", "pip", "install", str(wheel), *dependencies],
         env,
     )
     run("Check installed dependencies", [str(python), "-m", "pip", "check"], env)
@@ -219,6 +227,8 @@ def qualify(version, wheel, sources, directory, env):
         [str(python), "-I", str(TOOLS / "smoke.py"), version],
         env,
     )
+    if fixture is None:
+        return
     # The suite compares the native provider with the in-memory Reference
     # provider, which is a test package and is not part of the wheel. It is
     # installed after the smoke test, which requires gyldan to be the only
@@ -262,6 +272,14 @@ def main():
     parser.add_argument(
         "--tag", required=True, help="The final expected Python-ABI-platform tag"
     )
+    parser.add_argument(
+        "--test-python", action="append", default=[], type=Path, metavar="EXECUTABLE",
+        help="Run the full installed-wheel suite on this additional interpreter. Repeat as needed.",
+    )
+    parser.add_argument(
+        "--smoke-python", action="append", default=[], type=Path, metavar="EXECUTABLE",
+        help="Run an installed-wheel smoke test on this additional interpreter. Repeat as needed.",
+    )
     args = parser.parse_args()
     sources, dist = args.sources.resolve(), args.dist.resolve()
     env = dict(
@@ -273,6 +291,8 @@ def main():
     for name in ("GYLDAN_ENABLE_LOGS", "PYTHONHOME", "PYTHONPATH"):
         env.pop(name, None)
     python_abi, native_platform = args.tag.rsplit("-", 1)
+    if python_abi != WHEEL_ABI:
+        parser.error(f"--tag must use {WHEEL_ABI}")
     linux = native_platform.startswith("manylinux_")
     build_tag = args.tag
     if linux:
@@ -308,7 +328,13 @@ def main():
             wheel = work / "repaired" / f"gyldan-{args.version}-{args.tag}.whl"
         if not wheel.is_file() or wheel.name != f"gyldan-{args.version}-{args.tag}.whl":
             raise SystemExit("The build did not produce the expected wheel tag")
-        qualify(args.version, wheel, sources, work, env)
+        fixture = build_fixture(sources, work / "fixture", env)
+        test_runs = [(interpreter, fixture) for interpreter in (sys.executable, *args.test_python)]
+        test_runs.extend((interpreter, None) for interpreter in args.smoke_python)
+        for index, (interpreter, test_fixture) in enumerate(test_runs):
+            check = "Full suite" if test_fixture is not None else "Smoke test"
+            print(f"{check} with {interpreter}", flush=True)
+            qualify(args.version, wheel, sources, work / f"env-{index}", test_fixture, interpreter, env)
         dist.mkdir(parents=True, exist_ok=True)
         (dist / wheel.name).write_bytes(wheel.read_bytes())
         print(f"Qualified {wheel.name}")

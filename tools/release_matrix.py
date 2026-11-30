@@ -2,14 +2,13 @@
 
 import argparse
 import hashlib
-import itertools
 import json
 import os
 import re
 import tomllib
 from pathlib import Path
 
-PYTHONS = ("3.12", "3.13", "3.14", "3.15")
+WHEEL_ABI = "cp312-abi3"
 PLATFORMS = (
     {
         "target": "linux-amd64",
@@ -61,11 +60,8 @@ def release_version(value):
 
 
 def builds():
-    for platform, python in itertools.product(PLATFORMS, PYTHONS):
-        abi = "cp" + python.replace(".", "")
-        yield dict(
-            platform, python=python, abi=abi, tag=f"{abi}-{abi}-{platform['platform']}"
-        )
+    for platform in PLATFORMS:
+        yield dict(platform, tag=f"{WHEEL_ABI}-{platform['platform']}")
 
 
 def plan(version):
