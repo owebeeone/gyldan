@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version for the build-only run
-        required: true
-        default: 0.0.0a6
+        description: Package version for the build-only run (defaults to release.toml)
+        required: false
         type: string
   push:
     tags: ['v*']
@@ -32,9 +31,12 @@ jobs:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_EVENT_NAME" == push ]]; then
-            REQUESTED_VERSION="${GITHUB_REF_NAME#v}"
+            python3 tools/release_matrix.py --tag "$GITHUB_REF_NAME"
+          elif [[ -n "$REQUESTED_VERSION" ]]; then
+            python3 tools/release_matrix.py "$REQUESTED_VERSION"
+          else
+            python3 tools/release_matrix.py
           fi
-          python3 tools/release_matrix.py "$REQUESTED_VERSION"
 
   wheels:
     needs: plan

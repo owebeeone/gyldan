@@ -6,6 +6,7 @@ import itertools
 import json
 import os
 import re
+import tomllib
 from pathlib import Path
 
 PYTHONS = ("3.12", "3.13", "3.14", "3.15")
@@ -71,9 +72,11 @@ def plan(version):
         "prerelease": str(bool(re.search(r"[a-z]", version))).lower(),
         "matrix": json.dumps({"include": list(builds())}, separators=(",", ":")),
     }
-    with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
-        for name, value in outputs.items():
-            print(f"{name}={value}", file=stream)
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with Path(output).open("a", encoding="utf-8") as stream:
+            for name, value in outputs.items():
+                print(f"{name}={value}", file=stream)
     print(f"Planned {len(list(builds()))} wheel builds for Gyldan {version}")
 
 
@@ -94,10 +97,22 @@ def verify(version, directory, checksums):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", type=release_version)
+    manifest = Path(__file__).resolve().parents[1] / "release.toml"
+    with manifest.open("rb") as stream:
+        declared_version = tomllib.load(stream)["project"]["version"]
+    parser.add_argument(
+        "version", nargs="?", default=declared_version, type=release_version
+    )
+    parser.add_argument("--tag", help="Require this tag to match the prepared release version.")
     parser.add_argument("--dist", type=Path)
     parser.add_argument("--checksums", type=Path, default=Path("SHA256SUMS"))
     args = parser.parse_args()
+    if args.tag is not None and (
+        args.version != declared_version or args.tag != f"v{declared_version}"
+    ):
+        parser.error(
+            f"Release tag {args.tag} must match release.toml version {declared_version}"
+        )
     if args.dist is None:
         plan(args.version)
     else:

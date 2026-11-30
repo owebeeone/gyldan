@@ -139,15 +139,19 @@ changes, so it is independent of the chosen sizes.
 
 ## Upgrading from an earlier alpha
 
-This release changes the working-copy format and the way sessions coordinate
-through the database's `-open.lock` file. A writable open detects working-copy
-files from an earlier alpha and rebuilds them from the journal when the
-affected handle opens. The rebuilt segment files replace the old ones under new
-names.
+Alpha 7 changes the logical journal record format to preserve map insertion
+order. When opening an earlier catalog reports that a journal upgrade is
+required, close its clients and convert to a separate catalog directory.
 
-Close every client running an earlier alpha before the first open with this
-release. Earlier clients do not take part in the new lock protocol. Keep a
-copy of the catalog directory if you may need to return to an earlier alpha.
+```sh
+gyldan-journal-upgrade ./old-data ./upgraded-data --rebuild-segments
+```
+
+The upgrader leaves the original catalog available for the earlier release.
+It processes all databases in the directory by default. Use `--database NAME`
+for a single database. `--rebuild-segments` prepares every existing handle.
+You can omit it and rebuild through later writable access. The upgrade assigns
+a deterministic starting order to legacy map keys.
 
 A read-only session holds a shared lock on the database's format. If a writable
 open needs to rebuild while such a session is open, the open returns `busy`.

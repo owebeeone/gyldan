@@ -33,10 +33,10 @@ def main(expected_version):
         "Documentation, https://owebeeone.github.io/gyldan/"
         in package_metadata.get_all("Project-URL")
     )
-    launcher = Path(sys.executable).with_name(
-        "gyldan-shared.exe" if sys.platform == "win32" else "gyldan-shared"
-    )
-    subprocess.run([str(launcher), "--help"], check=True, capture_output=True)
+    suffix = ".exe" if sys.platform == "win32" else ""
+    for command in ("gyldan-shared", "gyldan-journal-upgrade"):
+        launcher = Path(sys.executable).with_name(command + suffix)
+        subprocess.run([str(launcher), "--help"], check=True, capture_output=True)
     with tempfile.TemporaryDirectory(prefix="gyldan-smoke-") as temporary:
         catalog = Catalog(Path(temporary) / "catalog")
         with catalog.create("wheelcheck") as database:

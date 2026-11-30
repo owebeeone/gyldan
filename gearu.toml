@@ -1,0 +1,17 @@
+[project]
+name = "gyldan"
+branch = "main"
+remote = "origin"
+tag_prefix = "v"
+prerelease_style = "pep440"
+
+[python]
+manifest = "release.toml"
+version = "static"
+
+[release]
+checks = [
+    ["python", "tools/release_matrix.py", "--tag", "{tag}"],
+    ["python", "-B", "-c", "from tools.fetch_sources import load_pins; load_pins()"],
+]
+commit_message = "chore(release): gyldan {version}"
