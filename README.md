@@ -1,9 +1,16 @@
 # Gyldan
 
-GyldanDB is an embedded, file-backed object database with a typed Python API.
+Gyldan is a file-backed, versioned object database with a typed Python API.
+It keeps a history of committed changes, so you can read objects as they were
+at an earlier commit.
+
 Define the types of objects your application stores as **concepts**, then create
-and edit records as Python objects. Transactions commit related edits together
-and keep the history available for later reads.
+and edit records as Python objects. Use a transaction to commit related edits
+together.
+
+Create a database overlay to inherit data from a parent and commit edits
+independently. When the edits are ready, merge all changes or selected
+properties back into the parent.
 
 ## Quick start
 
@@ -35,7 +42,7 @@ with catalog.create("library") as database:
     dune_id = instance_id(dune)
 ```
 
-Reopen the database, commit an update, then query the current view and read the
+Reopen the database, commit an update, then query the current data and read the
 same object at its earlier version.
 
 ```python
@@ -58,10 +65,18 @@ with catalog.open(name="library") as database:
   defaults and validation where needed. [Concepts and objects](docs/concepts-and-objects.md)
 - **Commit and inspect changes.** Group related edits, roll back, and read
   records at earlier committed versions. [Transactions and history](docs/transactions-and-history.md)
-- **Query objects.** Filter and sort results within a handle's view, including
-  conditions on references and collection entries. [Queries](docs/queries.md)
-- **Work in separate handles.** Commit changes in a child over a live parent or
-  a captured parent version, then merge selected changes back. [Handles and overlays](docs/handles-and-overlays.md)
+- **Read and write concurrently.** Multiple readers can see committed data
+  while a writer prepares changes. Each layer allows one active writer, so
+  different overlays can write independently. Use separate handles for
+  concurrent Python work. [Storage and recovery](docs/storage-and-recovery.md#segments-hold-the-working-state)
+- **Query objects.** Filter and sort results in the main database, an overlay,
+  or a historical version. Add conditions on references or collection entries. [Queries](docs/queries.md)
+- **Watch live queries.** Subscribe to a graph selection for an initial
+  snapshot and updates when its results change. Resume from a saved checkpoint.
+  [Runnable live query example](docs/graph-queries-and-watches.md#watch-save-a-checkpoint-and-resume)
+- **Choose how overlays inherit data.** An overlay can keep a fixed parent
+  version or pick up new parent commits between transactions. The Python API
+  creates overlays as child handles. [Handles and overlays](docs/handles-and-overlays.md)
 - **Evolve concepts.** Add properties and defaults or check and apply a schema
   migration when stored values need to change. [Schema migrations](docs/schema-migrations.md)
 
@@ -74,7 +89,7 @@ The full guide includes runnable examples and command-line workflows.
 
 Installing the `gyldan` wheel also installs the native `cowar` command
 (`cowar.exe` on Windows). COWAR creates, verifies, and restores self-contained
-directory archives, including GyldanDB catalogs. It uses copy-on-write cloning
+directory archives, including Gyldan catalogs. It uses copy-on-write cloning
 where the filesystem and files support it and copies bytes for other operations.
 
 Run `cowar --help` in the Python environment where you installed Gyldan. See
