@@ -1,17 +1,74 @@
 # Gyldan
 
-The public release repository for GyldanDB.
+GyldanDB is an embedded, file-backed object database with a typed Python API.
+Define the types of objects your application stores as **concepts**, then create
+and edit records as Python objects. Transactions commit related edits together
+and keep the history available for later reads.
 
-The release workflow builds and tests the `gyldan` Python wheels from pinned
-component revisions. This repository contains the release inputs, packaging
-code, and user documentation. The component repositories own the implementation.
+## Quick start
+
+With Gyldan installed, run these two examples in order in the same Python
+session or script, from a fresh working directory. [Installation guide](docs/installation.md)
+
+Define a concept, then add two records in one transaction. Each transaction
+commits when its `with` block exits successfully.
+
+```python
+from gyldan import ObjectHandle, concept, instance_id, query
+from gyldan_shared import Catalog
+
+
+@concept
+class Book:
+    title: str
+    pages: int
+
+
+catalog = Catalog("./library-data")
+with catalog.create("library") as database:
+    objects = ObjectHandle(database.get_handle("main"))
+    with objects.transaction():
+        objects.define(Book)
+    with objects.transaction():
+        dune = objects.create("Book", title="Dune", pages=412)
+        objects.create("Book", title="The Hobbit", pages=310)
+    dune_id = instance_id(dune)
+```
+
+Reopen the database, commit an update, then query the current view and read the
+same object at its earlier version.
+
+```python
+with catalog.open(name="library") as database:
+    objects = ObjectHandle(database.get_handle("main"))
+    before = objects.get_version()
+    with objects.transaction():
+        objects.get(dune_id).pages = 500
+
+    books = query(objects.get_class("Book"))
+    long_books = books.where(books.pages >= 300).order_by(books.pages.desc())
+    print([(book.title, book.pages) for book in long_books])
+    # [('Dune', 500), ('The Hobbit', 310)]
+    print(objects.at(before).get(dune_id).pages)  # 412
+```
+
+## What you can do
+
+- **Model your data.** Declare typed properties, references, lists and maps, with
+  defaults and validation where needed. [Concepts and objects](docs/concepts-and-objects.md)
+- **Commit and inspect changes.** Group related edits, roll back, and read
+  records at earlier committed versions. [Transactions and history](docs/transactions-and-history.md)
+- **Query objects.** Filter and sort results within a handle's view, including
+  conditions on references and collection entries. [Queries](docs/queries.md)
+- **Work in separate handles.** Commit changes in a child over a live parent or
+  a captured parent version, then merge selected changes back. [Handles and overlays](docs/handles-and-overlays.md)
+- **Evolve concepts.** Add properties and defaults or check and apply a schema
+  migration when stored values need to change. [Schema migrations](docs/schema-migrations.md)
 
 ## User documentation
 
-The [Gyldan documentation site](https://owebeeone.github.io/gyldan/) covers
-installation, concepts, objects, transactions and history. It includes a runnable
-example and command-line workflows. You can also read the
-[user guide in this repository](docs/index.md).
+The full guide includes runnable examples and command-line workflows.
+[Documentation site](https://owebeeone.github.io/gyldan/) · [User guide in this repository](docs/index.md)
 
 ## COWAR
 
@@ -42,6 +99,9 @@ python -m mkdocs serve
 ```
 
 ## Python release builds
+
+This repository contains the source pins, wheel build tools, and documentation
+for the Gyldan distribution.
 
 Prepare release tags with Gearu. See [Release Process](RELEASE.md) for the
 Gyldan commands. The **Build and publish Gyldan** workflow uses the component
