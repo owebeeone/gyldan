@@ -32,7 +32,7 @@ def fetch_component(owner, name, commit, key, source_root):
     with TemporaryDirectory(prefix="gyldan-source-key-") as directory:
         temp = Path(directory)
         identity = temp / "key"
-        identity.write_text(key, encoding="ascii", newline="\n")
+        identity.write_text(key.strip().replace("\r\n", "\n") + "\n", encoding="ascii", newline="\n")
         identity.chmod(0o600)
         config = temp / "ssh_config"
         config.touch()
