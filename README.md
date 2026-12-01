@@ -2,21 +2,30 @@
 
 The public release repository for GyldanDB.
 
-Each release will build and test pinned revisions of the component repositories
-to produce the C++ SDK, the `gyldan` Python wheels, and matching product
-documentation.
-
-This repository is the home for release inputs, packaging code, and the
-documentation publishing workflow. The component repositories own the
-implementation that goes into each release.
+The release workflow builds and tests the `gyldan` Python wheels from pinned
+component revisions. This repository contains the release inputs, packaging
+code, and user documentation. The component repositories own the implementation.
 
 ## User documentation
 
 The [Gyldan documentation site](https://owebeeone.github.io/gyldan/) covers
 installation, concepts, objects, transactions and history. It includes a runnable
-example and command-line workflows. Wheels built from this revision install the
-native `cowar` directory archiver alongside the database commands. You can also read the
-[user guide in this repository](https://github.com/owebeeone/gyldan/blob/main/docs/index.md).
+example and command-line workflows. You can also read the
+[user guide in this repository](docs/index.md).
+
+## COWAR
+
+Starting with Alpha 9 (`0.0.0a9`), installing the `gyldan` wheel also installs
+the native `cowar` command (`cowar.exe` on Windows). COWAR creates, verifies,
+and restores self-contained archives of directories, including GyldanDB
+catalogs. It uses copy-on-write cloning where the filesystem and files support
+it and copies bytes for other operations.
+
+Run `cowar --help` in the Python environment where you installed Gyldan. See
+the [command-line guide](docs/command-line.md#archive-a-directory-with-cowar)
+for examples and filesystem details.
+
+## Build the user documentation
 
 To build the documentation locally, run these commands from the release
 repository root with a Python virtual environment active.
@@ -53,6 +62,7 @@ the GitHub release with the wheels and checksums. A manual run produces build
 artifacts and defaults to the version in `release.toml`.
 
 The workflow reads the private components using the `GYLDAN_SOURCE_KEYS`
-Actions secret. Each key is a read-only GitHub deploy key for one pinned repo.
+Actions secret and uses `GYLDAN_COWAR_SOURCE_KEY` for COWAR. Each key is a
+read-only GitHub deploy key for one pinned repo.
 PyPI publishing uses the `publish.yml` Trusted Publisher and the `pypi` Actions
 environment.

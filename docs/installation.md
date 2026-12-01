@@ -23,11 +23,11 @@ the commands for your shell from the directory where you want to work.
     source .venv/bin/activate
     ```
 
-Install `0.0.0a7` and check the command-line tools.
+Install the latest published prerelease and check the command-line tools.
 
 ```sh
 python -m pip install --upgrade pip
-python -m pip install "gyldan==0.0.0a7"
+python -m pip install --pre gyldan
 python -m pip check
 gyldan-shared --help
 gyldan-journal-upgrade --help
@@ -38,16 +38,21 @@ To upgrade to the latest published prerelease, use
 `python -m pip install --upgrade --pre gyldan`.
 The available versions and files are listed on the [Gyldan PyPI page](https://pypi.org/project/gyldan/).
 
+Alpha 9 (`0.0.0a9`) and later wheels also install the native
+[COWAR archiver](command-line.md#archive-a-directory-with-cowar).
+Run `cowar --help` with the environment active.
+
 ## Wheel platforms
 
-Gyldan `0.0.0a7` has wheels for CPython 3.12, 3.13, 3.14 and 3.15 on these
+Gyldan Alpha 9 targets CPython 3.12, 3.13, 3.14 and 3.15 on these
 platforms.
 
 | Platform | Wheel requirement |
 | --- | --- |
 | Windows | 64-bit AMD64 CPython |
 | macOS | macOS 26 or newer, Apple Silicon or Intel |
-| Linux | AMD64 or ARM64, glibc 2.34 or newer |
+| Linux AMD64 | glibc 2.28 or newer |
+| Linux ARM64 | glibc 2.34 or newer |
 | Raspberry Pi | 64-bit ARM Linux with glibc 2.34 or newer |
 
 Select a wheel matching the interpreter and operating system. For example,
@@ -67,11 +72,7 @@ python -c "from importlib.metadata import version; print(version('gyldan'))"
 python -c "from gyldan import ObjectHandle; from gyldan_shared import Catalog; print('Gyldan imports successfully')"
 ```
 
-If you installed `0.0.0a7`, you should see the following output.
-
-```text
-0.0.0a7
-Gyldan imports successfully
-```
+The first command prints the installed version. The second prints
+`Gyldan imports successfully` when both imports work.
 
 Continue with [your first database](getting-started.md).

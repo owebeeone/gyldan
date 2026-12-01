@@ -19,7 +19,7 @@ exit code.
 
 ## Archive a directory with COWAR
 
-Gyldan wheels built with COWAR install `cowar` alongside `gyldan-shared`
+Starting with Alpha 9, Gyldan wheels install `cowar` alongside `gyldan-shared`
 (`cowar.exe` in the environment's Scripts directory on Windows).
 Activate the environment to use either command. These examples use new output
 names in the current directory.
@@ -31,10 +31,18 @@ cowar --verify -f source.cowar
 cowar -xf source.cowar restored
 ```
 
-COWAR packs an ordinary directory into a self-contained file. On compatible
-same-volume ReFS, reflink-enabled XFS and Btrfs, distinct ranges from many
-files can share blocks with one archive. APFS and cross-volume transfers copy
-the unique bytes. Whole zero pages and duplicate pages need no extra payload.
+COWAR packs an ordinary directory into a self-contained file. Keep the archive
+outside the source directory and extract it to a new directory. On compatible
+same-volume ReFS, reflink-enabled XFS and Btrfs, ranges from multiple files
+can share copy-on-write blocks with the archive. COWAR copies bytes when a
+range cannot be shared. Whole zero pages and duplicate pages need no extra
+payload.
+
+On APFS, pass `--apfs-seed` at creation to try cloning one eligible file
+from the archive's volume. Extraction can clone back from the archive or
+clone between eligible files being restored. Ordinary copying handles files
+that cannot be cloned.
+
 For recognized Gyldan journals, roots and segments, capture acquires the
 existing unit writer locks and fails promptly on contention. Catalog-wide
 maintenance and changes in other directories can proceed. Use a stable catalog
