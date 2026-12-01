@@ -15,11 +15,10 @@ example and command-line workflows. You can also read the
 
 ## COWAR
 
-Starting with Alpha 9 (`0.0.0a9`), installing the `gyldan` wheel also installs
-the native `cowar` command (`cowar.exe` on Windows). COWAR creates, verifies,
-and restores self-contained archives of directories, including GyldanDB
-catalogs. It uses copy-on-write cloning where the filesystem and files support
-it and copies bytes for other operations.
+Installing the `gyldan` wheel also installs the native `cowar` command
+(`cowar.exe` on Windows). COWAR creates, verifies, and restores self-contained
+directory archives, including GyldanDB catalogs. It uses copy-on-write cloning
+where the filesystem and files support it and copies bytes for other operations.
 
 Run `cowar --help` in the Python environment where you installed Gyldan. See
 the [command-line guide](docs/command-line.md#archive-a-directory-with-cowar)
