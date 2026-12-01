@@ -89,7 +89,9 @@ def build_cowar(sources, work, env):
         "-DCMAKE_DISABLE_FIND_PACKAGE_gyldan-base=ON",
     ]
     if sys.platform.startswith("linux"):
-        options.append("-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc")
+        # The ARM64 image's static unwinder imports _dl_find_object@GLIBC_2.35.
+        # The system libgcc_s unwinder preserves the manylinux_2_34 contract.
+        options.append("-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++")
     run("Configure COWAR", ["cmake", "-S", str(sources / "gyldan-cowar"), "-B", str(build), *options], env)
     run("Build COWAR", ["cmake", "--build", str(build), "--config", "Release", "--target", "cowar"], env)
     run("Install COWAR", ["cmake", "--install", str(build), "--config", "Release", "--prefix", str(stage)], env)
