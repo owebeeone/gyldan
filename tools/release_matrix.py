@@ -7,6 +7,7 @@ import os
 import re
 import tomllib
 from pathlib import Path
+from zipfile import ZipFile
 
 WHEEL_ABI = "cp312-abi3"
 PLATFORMS = (
@@ -87,6 +88,11 @@ def verify(version, directory, checksums):
         )
     with checksums.open("w", encoding="ascii", newline="\n") as stream:
         for name, wheel in sorted(wheels.items()):
+            executable = "cowar.exe" if name.endswith("win_amd64.whl") else "cowar"
+            with ZipFile(wheel) as package:
+                member = package.getinfo(f"gyldan-{version}.data/scripts/{executable}")
+                if not member.file_size or not (member.external_attr >> 16) & 0o111:
+                    raise ValueError(f"{name} contains an empty or non-executable {executable}")
             print(
                 f"{hashlib.sha256(wheel.read_bytes()).hexdigest()}  {name}", file=stream
             )

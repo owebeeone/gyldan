@@ -89,9 +89,12 @@ def main():
     owner, pins = load_pins()
     raw_keys = os.environ.pop("GYLDAN_SOURCE_KEYS", "")
     keys = json.loads(raw_keys) if raw_keys else {}
+    cowar_key = os.environ.pop("GYLDAN_COWAR_SOURCE_KEY", "")
+    if cowar_key:
+        keys["gyldan-cowar"] = cowar_key
     if set(keys) != set(pins):
         raise SystemExit(
-            "GYLDAN_SOURCE_KEYS must contain one deploy key per pinned repository"
+            "A read-only deploy key is required for each pinned repository"
         )
     args.destination.mkdir(parents=True)
     with ThreadPoolExecutor(max_workers=4) as pool:

@@ -17,6 +17,29 @@ Each database command opens and closes its own session and writes JSON to
 standard output on success. Errors go to standard error and return a nonzero
 exit code.
 
+## Archive a directory with COWAR
+
+Gyldan wheels built with COWAR install `cowar` alongside `gyldan-shared`
+(`cowar.exe` in the environment's Scripts directory on Windows).
+Activate the environment to use either command. These examples use new output
+names in the current directory.
+
+```sh
+cowar -cvf source.cowar --exclude '*.tmp' source
+cowar -tf source.cowar
+cowar --verify -f source.cowar
+cowar -xf source.cowar restored
+```
+
+COWAR packs an ordinary directory into a self-contained file. On compatible
+same-volume ReFS, reflink-enabled XFS and Btrfs, distinct ranges from many
+files can share blocks with one archive. APFS and cross-volume transfers copy
+the unique bytes. Whole zero pages and duplicate pages need no extra payload.
+For recognized Gyldan journals, roots and segments, capture acquires the
+existing unit writer locks and fails promptly on contention. Catalog-wide
+maintenance and changes in other directories can proceed. Use a stable catalog
+when a specific database state must be recoverable.
+
 ## Create and inspect a catalog
 
 ```sh

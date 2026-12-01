@@ -14,7 +14,8 @@ implementation that goes into each release.
 
 The [Gyldan documentation site](https://owebeeone.github.io/gyldan/) covers
 installation, concepts, objects, transactions and history. It includes a runnable
-example and command-line workflows. You can also read the
+example and command-line workflows. Wheels built from this revision install the
+native `cowar` directory archiver alongside the database commands. You can also read the
 [user guide in this repository](https://github.com/owebeeone/gyldan/blob/main/docs/index.md).
 
 To build the documentation locally, run these commands from the release

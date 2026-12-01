@@ -28,6 +28,14 @@ failure. Changes to the source pins or packaging code require a new version and 
 Run **Build and publish Gyldan** manually to build artifacts from the checked-out
 source pins. Its version input defaults to the version in `release.toml`.
 
+The wheel builder compiles the pinned COWAR source and installs the native
+binary into the wheel's scripts directory. Each qualification environment runs
+the installed executable, tests contention with a Gyldan writer, and reopens
+a restored database. The release verifier checks the script in all five wheels.
+Private checkouts use a separate read-only deploy key per source repository.
+The fetch step reads the existing key map from `GYLDAN_SOURCE_KEYS` and the
+COWAR repository key from `GYLDAN_COWAR_SOURCE_KEY`.
+
 <!-- gearu:release:start -->
 ## Gearu Release Process
 

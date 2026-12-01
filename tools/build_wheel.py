@@ -16,6 +16,7 @@ from packaging.requirements import Requirement
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 from release_matrix import WHEEL_ABI, release_version
+from zipfile import ZipInfo
 from wheel.wheelfile import WheelFile
 
 COMPONENTS = {
@@ -79,7 +80,23 @@ def build_components(sources, destination, env):
         )
 
 
-def assemble(version, tag, components, output):
+def build_cowar(sources, work, env):
+    build = work / "cowar-build"
+    stage = work / "cowar-install"
+    options = [
+        "-DCMAKE_BUILD_TYPE=Release", "-DGYLDAN_COWAR_BUILD_TESTS=OFF",
+        f"-DGYLDAN_DEPENDENCY_ROOT={sources}",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_gyldan-base=ON",
+    ]
+    if sys.platform.startswith("linux"):
+        options.append("-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc")
+    run("Configure COWAR", ["cmake", "-S", str(sources / "gyldan-cowar"), "-B", str(build), *options], env)
+    run("Build COWAR", ["cmake", "--build", str(build), "--config", "Release", "--target", "cowar"], env)
+    run("Install COWAR", ["cmake", "--install", str(build), "--config", "Release", "--prefix", str(stage)], env)
+    return stage / "bin" / ("cowar.exe" if os.name == "nt" else "cowar")
+
+
+def assemble(version, tag, components, output, cowar):
     files = {}
     for path in components.glob("*.whl"):
         name, component_version, build_tag, tags = parse_wheel_filename(path.name)
@@ -115,6 +132,11 @@ def assemble(version, tag, components, output):
         metadata["License-File"] = name
         license_path = f"{info}/licenses/{name}"
         payload[license_path] = license_path, (TOOLS.parent / name).read_bytes()
+    script = f"gyldan-{version}.data/scripts/{cowar.name}"
+    native_entry = ZipInfo.from_file(cowar, script)
+    native_entry.create_system = 3
+    native_entry.external_attr = 0o100755 << 16
+    payload[script] = native_entry, cowar.read_bytes()
     entry_points = ConfigParser()
     entry_points.optionxform = str
     for name, (path, _) in sorted(files.items()):
@@ -309,7 +331,8 @@ def main():
         work = Path(temporary)
         components = work / "components"
         build_components(sources, components, env)
-        wheel = assemble(args.version, build_tag, components, work / "assembled")
+        cowar = build_cowar(sources, work, env)
+        wheel = assemble(args.version, build_tag, components, work / "assembled", cowar)
         if linux:
             run(
                 "Repair the Linux wheel for manylinux",

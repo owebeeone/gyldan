@@ -87,6 +87,7 @@ jobs:
       - name: Fetch the pinned component commits
         env:
           GYLDAN_SOURCE_KEYS: ${{ secrets.GYLDAN_SOURCE_KEYS }}
+          GYLDAN_COWAR_SOURCE_KEY: ${{ secrets.GYLDAN_COWAR_SOURCE_KEY }}
           BUILD_IMAGE: ${{ matrix.container }}
         shell: bash
         run: |
