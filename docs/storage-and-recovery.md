@@ -41,7 +41,9 @@ its allocations grow.
 | Diagnostic logs, when enabled | Record operational messages for inspection |
 
 Filenames and byte layouts are provider-managed. Treat the complete catalog's
-native files as a managed group when moving or copying stored data.
+native files as a managed group when moving or copying stored data. Close
+all Gyldan sessions before manually moving, renaming, or replacing those
+files. Use [COWAR](command-line.md) to capture a live database.
 
 ## The journal records committed history
 
@@ -76,6 +78,11 @@ A transaction builds a private candidate while published readers keep their
 prior state. Publication coordinates its roots and journal position so readers
 receive one coherent state. Rollback abandons the private candidate. Later
 transactions can reuse speculative allocation space.
+
+A session can keep the root journal and writable mappings open between
+transactions. Each transaction still acquires the writer lock. If another
+writer changed the published state or the protected journal, Gyldan checks
+the files and runs recovery if needed before starting the transaction.
 
 ## Reopening after interruption
 
