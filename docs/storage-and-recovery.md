@@ -160,6 +160,12 @@ for a single database. `--rebuild-segments` prepares every existing handle.
 You can omit it and rebuild through later writable access. The upgrade assigns
 a deterministic starting order to legacy map keys.
 
+Journal replay and upgrade allow up to 4,096 pending transactions and 256 MiB
+of pending record data per journal. The record budget counts each encoded
+record's length plus 64 bytes. The journal writer enforces the same limits.
+If an existing journal exceeds either limit, replay or upgrade reports a
+resource-limit error.
+
 A read-only session holds a shared lock on the database's format. If a writable
 open needs to rebuild while such a session is open, the open returns `busy`.
 Close the read-only client and retry.
