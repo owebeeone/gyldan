@@ -1,4 +1,4 @@
 # Gearu updates this version. tools/build_wheel.py assembles the distribution.
 [project]
 name = "gyldan"
-version = "0.0.0a11"
+version = "0.0.0a12"
