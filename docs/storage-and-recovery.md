@@ -160,11 +160,18 @@ for a single database. `--rebuild-segments` prepares every existing handle.
 You can omit it and rebuild through later writable access. The upgrade assigns
 a deterministic starting order to legacy map keys.
 
-Journal replay and upgrade allow up to 4,096 pending transactions and 256 MiB
-of pending record data per journal. The record budget counts each encoded
-record's length plus 64 bytes. The journal writer enforces the same limits.
-If an existing journal exceeds either limit, replay or upgrade reports a
-resource-limit error.
+Journal replay, writing, and upgrade default to 1,000,000 pending transactions
+and 2 GiB of pending record data per journal. The record budget counts each
+encoded record's length plus 64 bytes. A commit or rollback releases the
+transaction's share of both budgets.
+
+Set `max_pending_transactions` and `max_pending_record_bytes` on `Catalog.open`
+or `Catalog.create` to configure the limits for a database session. The
+`gyldan-shared` and `gyldan-journal-upgrade` commands accept
+`--max-pending-transactions` and `--max-pending-record-bytes`. The byte option
+takes a whole number of bytes. If the upgraded journal still exceeds a default
+limit, set the corresponding option when reopening the catalog.
+`--rebuild-segments` applies the upgrade limits to the rebuild automatically.
 
 A read-only session holds a shared lock on the database's format. If a writable
 open needs to rebuild while such a session is open, the open returns `busy`.
