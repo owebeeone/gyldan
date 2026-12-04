@@ -26,8 +26,8 @@ options include `segment_size`, `log_level`, `log_directory`,
 supports `log_level`, `log_directory`, `default_tree_layout` and
 `replay_tree_layouts`. See [tree node sizes](storage-and-recovery.md#tree-node-sizes).
 
-The read index is on by default. See [the read index](read-index.md) for the
-counters and what to expect from them.
+See [Read index](read-index.md) for its default behavior, memory use and
+diagnostic guidance.
 
 ## ObjectHandle
 
