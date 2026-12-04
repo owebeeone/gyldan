@@ -56,6 +56,7 @@ The declaration class supplies schema metadata. Create instances through
 | Annotation | Stored property type |
 | --- | --- |
 | `str` | `string` |
+| `bytes` | `bytes` |
 | `float` | `number` |
 | `int` | `bigint` |
 | `bool` | `boolean` |
@@ -65,6 +66,11 @@ Fields are optional unless `concept_property(required=True)` declares a new
 required field. `T | None` can express an optional annotation. Required metadata
 is controlled by `concept_property`. Validators use rules from
 `gyldan_core.validation`.
+
+Use `bytes` for arbitrary binary data, including zero bytes and bytes outside
+UTF-8. `b""` is a stored value and is distinct from an absent property.
+For example, `concept_property(validator=value.byte_length(max=4096))`
+sets an inclusive length limit on a bytes field.
 
 Reapplying a decorated declaration reconciles its own fields. An unchanged
 declaration makes no schema writes. Omitting a previously declared field

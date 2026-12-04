@@ -55,7 +55,7 @@ Pass `missing="first"` to either method to put them first. An absent field,
 a stored null or a NaN counts as missing for ordering. An object attribute's
 schema default only participates if its value is stored in the query view.
 
-Use concrete scalar text, boolean or numeric fields. Each term must come
+Use concrete scalar text, bytes, boolean or numeric fields. Each term must come
 from the query's class and view. Use item access for a field whose Python
 name collides with a query method, such as `books["order_by"].asc()`.
 Calling `order_by()` with zero terms restores listing order. Calling
@@ -90,12 +90,19 @@ Rebuild the query terms when changing views.
 | `books.pages >= 400` | A stored page count at least 400 |
 | `books.pages.between(200, 500)` | A stored page count from 200 through 500, including both bounds |
 | `books.title.is_in(["Dune", "Emma"])` | A stored title equal to one of those values |
+| `books.title.contains("une")` | A stored title containing that exact case-sensitive substring |
 | `books.pages.exists()` | An instance with a stored page count |
 | `books.pages.missing()` | An instance with no stored page count |
 
 An object's schema default can supply a value when you read its attribute.
 Query matching uses the stored field. Use `missing()` when looking for an
 absent stored value, even if a default appears on ordinary reads.
+
+Bytes fields support equality, range comparisons, sorting, and `contains`.
+Order compares unsigned bytes lexicographically and puts a matching shorter
+prefix first. For example, `files.payload.contains(b"\x00\xff")` tests for two
+adjacent bytes. A substring needle must have the same type as the field.
+An empty needle matches any stored value of that type.
 
 ## Collections and references
 
@@ -113,9 +120,10 @@ for results in (tagged, rated, highly_rated, first_tag):
     print([note.title for note in results])  # ['Untitled']
 ```
 
-`contains` checks whether any entry has the supplied value. `has_key` checks for
-one entry, and indexing selects the entry to compare. List indices are integer
-positions. Map keys retain their Gyldan types.
+On a list or map, `contains` checks if a whole entry equals the supplied value.
+`has_key` checks for one entry, and indexing selects the entry to compare.
+A selected text or bytes entry also supports substring matching. List indices
+are integer positions. Map keys retain their Gyldan types.
 
 Compare a reference property with an object obtained from the same view:
 

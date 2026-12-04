@@ -146,9 +146,10 @@ changes, so it is independent of the chosen sizes.
 
 ## Upgrading from an earlier alpha
 
-Alpha 7 changes the logical journal record format to preserve map insertion
-order. When opening an earlier catalog reports that a journal upgrade is
-required, close its clients and convert to a separate catalog directory.
+Logical journal record format 3 supports bytes values. The upgrade tool
+converts earlier record formats 1 and 2. When opening an earlier catalog
+reports that a journal upgrade is required, close its clients and convert
+to a separate catalog directory.
 
 ```sh
 gyldan-journal-upgrade ./old-data ./upgraded-data --rebuild-segments
@@ -158,7 +159,8 @@ The upgrader leaves the original catalog available for the earlier release.
 It processes all databases in the directory by default. Use `--database NAME`
 for a single database. `--rebuild-segments` prepares every existing handle.
 You can omit it and rebuild through later writable access. The upgrade assigns
-a deterministic starting order to legacy map keys.
+deterministic map positions to format 1 data and preserves the positions
+recorded by format 2.
 
 Journal replay, writing, and upgrade default to 1,000,000 pending transactions
 and 2 GiB of pending record data per journal. The record budget counts each
