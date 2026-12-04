@@ -45,10 +45,11 @@ from gyldan_shared import Catalog
 
 ## Alpha releases
 
-Gyldan is in alpha. APIs, journals and storage formats can change between alpha
-revisions. Keep the version used for a database with your application's release
-information. The compatibility policy starts with the first actual minor
-release. Version 1.0 starts its own compatibility line.
+GyldanDB is in alpha. APIs, journal formats and derived storage formats can
+change between alpha releases. Record the GyldanDB version you use for each
+database in your application's release information. Interface compatibility
+begins with the first minor release. Each major release starts a new
+compatibility line.
 
-This guide covers the Alpha 9 (`0.0.0a9`) Python package. The release uses the
-component revisions recorded by this repository.
+Each Python package release uses the component revisions recorded in
+`sources.lock.json` at its release tag.
