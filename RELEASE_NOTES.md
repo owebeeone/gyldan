@@ -1,6 +1,6 @@
 # GyldanDB alpha release notes
 
-**Unversioned draft for `main`. Integration and Raspberry Pi qualification are pending.**
+**Unversioned draft for `main`. Windows and Raspberry Pi Release qualification passed.**
 
 ## Handles with several parents
 
@@ -41,6 +41,10 @@ An ordinary schema edit or the creation of an overlay can now refuse with
 incompatibly. To inspect existing conflicts in a recovered catalog, run
 `gyldan-shared --catalog PATH --database NAME audit-structure`. The report
 identifies the checked captures and any missing receiver evidence.
+
+A child with multiple direct parents refuses a cyclic effective concept schema
+with `concept_cycle` before the owner records it, including when every link
+is copy-on-write.
 
 ## Upgrading an existing catalog
 
