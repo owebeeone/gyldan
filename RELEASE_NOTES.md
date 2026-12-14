@@ -1,6 +1,6 @@
 # GyldanDB alpha release notes
 
-**0.0.0a14. Windows and Raspberry Pi Release qualification passed.**
+**0.0.0a15. Windows and Raspberry Pi Release qualification passed.**
 
 ## Handles with several parents
 
