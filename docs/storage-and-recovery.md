@@ -146,8 +146,8 @@ changes, so it is independent of the chosen sizes.
 
 ## Upgrading from an earlier alpha
 
-Logical journal record format 3 supports bytes values. The upgrade tool
-converts earlier record formats 1 and 2. When opening an earlier catalog
+Gyldan 0.1.0rc1 writes logical journal record format 5. The upgrade tool
+converts record formats 1 through 4. When opening an earlier catalog
 reports that a journal upgrade is required, close its clients and convert
 to a separate catalog directory.
 

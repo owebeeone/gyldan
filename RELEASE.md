@@ -6,11 +6,11 @@ Use Gearu 0.2 or later. From a clean, synchronized `main`, inspect the pinned
 component commits in `sources.lock.json`, then run:
 
 ```sh
-gearu plan --pre alpha
+gearu plan --pre rc
 ```
 
 Gearu continues the current prerelease line using the existing PyPI tag style
-(for example, `v0.0.0a7`). Use the exact version printed by the plan:
+(for example, `v0.1.0rc1`). Use the exact version printed by the plan:
 
 ```sh
 gearu release VERSION --push

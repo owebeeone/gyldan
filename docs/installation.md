@@ -44,7 +44,7 @@ Run `cowar --help` with the environment active.
 
 ## Wheel platforms
 
-Gyldan Alpha 9 targets CPython 3.12, 3.13, 3.14 and 3.15 on these
+Gyldan targets CPython 3.12, 3.13, 3.14 and 3.15 on these
 platforms.
 
 | Platform | Wheel requirement |

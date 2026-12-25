@@ -94,8 +94,7 @@ parentheses around the component expressions.
 
 ## Graph selections and change notifications
 
-These APIs are available in current alpha development builds. Import
-`graph` from `gyldan_core` and `Catalog` from `gyldan_shared`. Use a
+Import `graph` from `gyldan_core` and `Catalog` from `gyldan_shared`. Use a
 Core handle from the provider. See the
 [lens examples and UI update guide](graph-queries-and-watches.md).
 

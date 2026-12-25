@@ -1,65 +1,54 @@
-# GyldanDB alpha release notes
+# GyldanDB release notes
 
-**0.0.0a15. Windows and Raspberry Pi Release qualification passed.**
+**0.1.0rc1. Release candidate for the first minor release.**
 
-## Handles with several parents
+Changes since Alpha 15 are listed below. The candidate can still change
+before 0.1.0. The compatibility policy starts with 0.1.0.
 
-A handle can combine live overlay links and copy-on-write links in a single
-ordered list. Its first parent owns the creation record and lists the child.
-A copy-on-write link captures the parent’s complete view at creation. An
-overlay can observe later parent publications.
+## Upgrade existing catalogs
 
-```python
-from gyldan_core import HandleEnum
-
-joined = live.create_handle(links=[(live, HandleEnum.OVERLAY), (baseline, HandleEnum.COW)])
-```
-
-A `Version` now identifies an exact captured graph. Save it with
-`version.to_text()` and reopen it with `handle.at(Version.from_text(token))`.
-If the same ancestor appears in different captured views, `branches()`
-lists the paths and `ancestor(path=[...])` selects one. An ambiguous UUID
-raises `ambiguous_branch`. An absent UUID or path raises `unknown_branch`.
-
-For each property or key, a write supersedes earlier writes it observed.
-When surviving writes are unordered, precedence follows the child’s
-depth-first link order. The rule also covers deletions and applies to direct
-reads, keyed enumeration, queries and effective history. A merge into one
-of several direct parents requires an explicit destination, for example
-`joined.merge(parent=live)`.
-
-## Schema changes and repairs
-
-`require_repair` becomes the default for migration proposals. A complete
-assessment identifies blocking records in the affected live receivers,
-including those reached through secondary links. Commit the repairs and
-run a fresh assessment before publishing. `retain_existing` remains
-available as an explicit, deprecated option.
-
-An ordinary schema edit or the creation of an overlay can now refuse with
-`migration_conflict` when a live receiver would bind an inherited property
-incompatibly. To inspect existing conflicts in a recovered catalog, run
-`gyldan-shared --catalog PATH --database NAME audit-structure`. The report
-identifies the checked captures and any missing receiver evidence.
-
-A child with multiple direct parents refuses a cyclic effective concept schema
-with `concept_cycle` before the owner records it, including when every link
-is copy-on-write.
-
-## Upgrading an existing catalog
-
-The target uses journal framing 1 and logical records 4. Opening a catalog
-with records 1, 2 or 3 reports `journal_upgrade_required`. Close the source
-catalog and run the target build’s upgrade tool with a new destination.
+This release writes logical records 5 in journal framing 1. Opening a catalog
+with records 1 through 4 reports `journal_upgrade_required`. This includes
+catalogs written by Alpha 15. Close the source catalog and convert it
+to a new destination with this release's tool.
 
 ```sh
 gyldan-journal-upgrade ./old-catalog ./upgraded-catalog --rebuild-segments
 ```
 
-Conversion preserves single-parent modes, recorded versions and both captures
-of every old merge. A converted merge supplies no source ordering evidence,
-so a root write that the old reader masked stays masked in an earlier fixed
-view. A merge published after conversion supplies both observations. Stored
-migration captures become graph tokens, and the original topology, scan and
-assessment digests remain available. Normal recovery builds the destination’s
-segments from the converted journals.
+Conversion keeps committed history, versions, handles, merges and map
+positions. Earlier releases cannot open the converted journals, so keep the
+source until you have checked the destination.
+
+## Child creation and merges need Main's writer
+
+Creating a child or merging changes now records the operation in Main's
+journal, including between two other children. While a transaction is open on
+Main, in this session or another, both raise `WriterBusy` and `unit` is Main's
+handle ID. Alpha 15 allowed these operations. Finish the transaction on Main
+first, then retry. Transactions on existing children remain independent.
+
+If Main's journal is removed or replaced while a catalog is open, reads
+through its children now raise `DatabaseRefused` with `journal_missing` or
+`files_replaced`. Starting a write also retires the session.
+
+## Find and open handles
+
+`handle.child_by_id(uuid)` opens one direct child without opening its
+siblings. `database.handle_relationships()` lists every handle ID with its
+parent IDs, so an application can show the tree before opening any of it.
+
+## Live queries on macOS
+
+Native writers on macOS signal each published commit, so a live query in the
+same or another local process can wake promptly. The periodic check still
+covers missed signals. Pass `notify=False` to `Catalog.open_changes` to use
+the timer alone.
+
+## Performance
+
+- Journal replay streams its input, and private rebuilds reuse their writer
+  and verified segment bindings.
+- Repeated transactions on a direct overlay reuse its writer.
+- Transactions reuse property definitions and validation rules.
+- COWAR sizes archive pages for the input tree.

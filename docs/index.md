@@ -43,12 +43,12 @@ from gyldan_shared import Catalog
 - [The Python API reference](python-reference.md) lists the methods used in the
   guide, their inputs and their results.
 
-## Alpha releases
+## Prereleases
 
-Gyldan is in alpha. APIs, journals and storage formats can change between alpha
-revisions. Keep the version used for a database with your application's release
-information. The compatibility policy starts with the first actual minor
-release. Version 1.0 starts its own compatibility line.
+Gyldan 0.1.0 is in release candidate testing. APIs, journals and storage
+formats can still change before 0.1.0. Keep the version used for a database
+with your application's release information. The compatibility policy starts
+with 0.1.0, the first minor release. Version 1.0 starts its own compatibility line.
 
-This guide covers the Alpha 9 (`0.0.0a9`) Python package. The release uses the
+This guide covers the 0.1.0rc1 Python package. The release uses the
 component revisions recorded by this repository.
