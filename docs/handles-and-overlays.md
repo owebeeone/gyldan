@@ -23,8 +23,7 @@ child has its own journal and working files. See
 | `HandleEnum.OVERLAY` | Live parent state between transactions, with child values taking precedence |
 
 A transaction pins its starting view. Fixed and historical views retain their
-captured coordinates. The current native provider supports a single parent per
-child.
+captured coordinates.
 
 Consider a book whose parent value is initially 412 pages:
 
@@ -114,6 +113,19 @@ ending the relevant transactions.
 `child.merge()` merges all the child's changes. Choose a property selection
 when only part of the work is ready to publish. Merging keeps the child handle
 and its history available.
+
+## Writers needed by child operations
+
+Creating a child or merging one records the operation in Main's journal,
+including when the parent is itself a child. If a transaction is open on Main,
+in this session or another, the operation raises `WriterBusy` and its `unit`
+is Main's handle ID. Nothing is created or merged. Retry after that
+transaction ends. A merge with no changes to publish does not need Main.
+Alpha 15 and earlier allowed these operations between children during a
+transaction on Main.
+
+Transactions on separate existing children still run independently of Main's
+writer.
 
 ## Keep identities and versions
 

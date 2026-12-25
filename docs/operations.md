@@ -122,7 +122,7 @@ happened.
 | `NotThere` | An instance, value or selected historical position is absent |
 | `NotAcceptable` | An input or proposed schema/value is invalid |
 | `NotAllowed` | The operation is invalid in the handle or session state |
-| `WriterBusy` | Another transaction owns the selected handle's writer |
+| `WriterBusy` | Another transaction owns a writer the operation needs. `unit` names its handle. Child creation and merges also need Main's writer |
 | `DatabaseRefused` | Storage cannot be opened or admitted as requested |
 | `StagingIOError` | Record staging failed with a proven noncommit |
 | `CommitOutcomeUnknown` | The commit outcome needs checking |
