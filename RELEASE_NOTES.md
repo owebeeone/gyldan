@@ -38,6 +38,20 @@ through its children now raise `DatabaseRefused` with `journal_missing` or
 siblings. `database.handle_relationships()` lists every handle ID with its
 parent IDs, so an application can show the tree before opening any of it.
 
+## Delete handles
+
+`database.delete_handle(uuid)` permanently deletes a child handle and frees its
+disk space. The handle disappears at once, and its files go when the last
+reader or writer closes it. Values already merged into other handles stay.
+Main and handles with children are refused. `handle_state`,
+`pending_deletions` and `unused_handles` report progress and candidates. The
+command line has `handles`, `handles-unused`, `handle-status` and
+`handle-delete`. See
+[Delete a handle](docs/handles-and-overlays.md#delete-a-handle).
+
+In C++ these calls replace the experimental `retire_handle`,
+`retirement_markers` and `Options::enable_handle_retirement`.
+
 ## Live queries on macOS
 
 Native writers on macOS signal each published commit, so a live query in the

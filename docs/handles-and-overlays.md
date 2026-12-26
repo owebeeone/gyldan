@@ -114,6 +114,35 @@ ending the relevant transactions.
 when only part of the work is ready to publish. Merging keeps the child handle
 and its history available.
 
+## Delete a handle
+
+**Deletion is permanent.** It removes the handle's files and history. Changes
+you have not merged into another handle are lost.
+
+```python
+result = database.delete_handle(child_id, wait=5)
+print(result.state)  # HandleState.DELETED or HandleState.WAITING
+```
+
+The handle disappears at once for every session, and new work on it raises
+`DatabaseRefused` with `handle_deleted`. Its files go when nothing has it open.
+`wait` is how many seconds to stay for that. If the result is `WAITING`, any
+writable session on the catalog finishes the work, even after a restart. You
+can also repeat the call.
+
+- Values already merged into another handle stay there, with their history.
+- Main cannot be deleted. A handle with children is refused with
+  `handle_has_children`, and the message lists them. Delete those first.
+- `database.handle_state(id)` reports `ACTIVE`, `WAITING`, `DELETED` or
+  `UNKNOWN`, also after the files are gone.
+- `database.pending_deletions()` lists deletions still waiting.
+- `database.unused_handles()` lists handles without children that nothing has
+  open. It needs a writable session. Another session can open a listed handle
+  at any time, so treat it as a list of candidates.
+
+Deletion records the request in Main's journal, so it raises `WriterBusy`
+while a transaction is open on Main.
+
 ## Writers needed by child operations
 
 Creating a child or merging one records the operation in Main's journal,

@@ -174,6 +174,7 @@ integers. Use `$bigint` for arbitrary-size integers. Returned records contain
 | Purpose | Commands |
 | --- | --- |
 | Database selection | `create`, `databases`, `info` |
+| Handles | `handles`, `handles-unused`, `handle-status`, `handle-delete` |
 | Schema | `concepts`, `define` |
 | Records | `add`, `list`, `show`, `set`, `remove-property` |
 | History | `versions`, `--at` on read commands |
